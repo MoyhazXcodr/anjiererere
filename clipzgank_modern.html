@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLIPZGANK — Gudangnya Para Remixer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#09090b',
+                        darkcard: '#121216',
+                        darkborder: '#27272a',
+                        accent: {
+                            indigo: '#6366f1',
+                            violet: '#8b5cf6',
+                            emerald: '#10b981',
+                            amber: '#f59e0b'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['Space Grotesk', 'sans-serif'],
+                        body: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #09090b;
+            color: #fafafa;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.10) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+        h1, h2, h3, .font-heading { font-family: 'Space Grotesk', sans-serif; }
+        
+        .glass-nav {
+            background: rgba(9, 9, 11, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card {
+            background: rgba(24, 24, 27, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .glass-card:hover {
+            border-color: rgba(99, 102, 241, 0.45);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px -10px rgba(99, 102, 241, 0.22);
+        }
+
+        .tab-content { display: none; opacity: 0; }
+        .tab-content.active { display: block; animation: fadeSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-pill {
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        .nav-pill.active {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+        }
+        .nav-pill:not(.active) {
+            color: #a1a1aa;
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.06);
+        }
+        .nav-pill:not(.active):hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .modal-overlay { display: none; opacity: 0; transition: opacity 0.25s ease; }
+        .modal-overlay.show { display: flex; opacity: 1; }
+        .modal-box { transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        .toast {
+            position: fixed; bottom: 24px; right: 24px;
+            background: #10b981; color: #fff;
+            padding: 12px 20px; border-radius: 12px;
+            font-weight: 600; font-size: 13px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            transform: translateY(100px); opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1000;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- MODERN STICKY NAVBAR -->
+    <nav class="glass-nav sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row items-center justify-between py-3.5 gap-3 lg:gap-0">
+                
+                <div class="flex items-center justify-between w-full lg:w-auto">
+                    <!-- Brand Logo -->
+                    <div class="flex items-center gap-3 cursor-pointer group" onclick="switchTab('home')">
+                        <div class="relative">
+                            <div class="absolute -inset-0.5 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl blur opacity-50 group-hover:opacity-90 transition"></div>
+                            <img src="https://raw.githubusercontent.com/MoyhazXcodr/anjiererere/main/%F0%9F%8C%A5%EF%B8%8F.jpg" alt="Logo Clipz Gank" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover bg-zinc-900">
+                        </div>
+                        <div>
+                            <span class="font-heading font-extrabold text-xl sm:text-2xl tracking-tight bg-gradient-to-r from-white via-indigo-200 to-indigo-400 bg-clip-text text-transparent">CLIPZGANK</span>
+                            <span class="hidden sm:inline-block ml-1.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">v2.0</span>
+                        </div>
+                    </div>
+
+                    <!-- Auth Mobile -->
+                    <div class="lg:hidden flex items-center gap-2" id="auth-container-mobile"></div>
+                </div>
+
+                <!-- Navigation Pills -->
+                <div class="flex overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0 gap-2 hide-scrollbar justify-start lg:justify-center">
+                    <button onclick="switchTab('home')" class="nav-pill active px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm shrink-0" data-target="home">🏠 Home</button>
+                    <button onclick="switchTab('projects')" class="nav-pill px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm shrink-0" data-target="projects">🎹 Gudang FLM</button>
+                    <button onclick="switchTab('samples')" class="nav-pill px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm shrink-0" data-target="samples">📦 Sample Pack</button>
+                    <button onclick="switchTab('requests')" class="nav-pill px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm shrink-0" data-target="requests">📝 Request Hub</button>
+                    <button onclick="switchTab('membership')" class="nav-pill px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm shrink-0 text-amber-400" data-target="membership">👑 VIP Donatur</button>
+                    <button id="nav-admin" onclick="switchTab('admin')" class="nav-pill hidden px-4 py-2 rounded-xl font-semibold text-xs sm:text-sm shrink-0 !border-rose-500/40 !text-rose-400" data-target="admin">⚙️ Owner</button>
+                </div>
+
+                <!-- Auth Desktop -->
+                <div class="hidden lg:flex items-center gap-3" id="auth-container-desktop">
+                    <button onclick="openModal('auth-modal')" class="bg-white text-zinc-950 hover:bg-indigo-50 font-bold px-4 py-2 rounded-xl text-sm transition shadow-lg shadow-white/5">Masuk / Daftar</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+        <!-- 1. HOME / BERANDA -->
+        <div id="home" class="tab-content active space-y-8">
+            <!-- Hero Bento Card -->
+            <div class="relative rounded-3xl p-6 sm:p-10 md:p-12 overflow-hidden border border-white/10 bg-gradient-to-br from-zinc-900 via-zinc-900/95 to-indigo-950/60 shadow-2xl">
+                <div class="absolute top-0 right-0 -mt-16 -mr-16 w-72 h-72 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-0 left-0 -mb-16 -ml-16 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 flex flex-col lg:flex-row gap-8 items-center justify-between">
+                    <div class="flex-1 text-center lg:text-left space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-indigo-300">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                            Komunitas FL Studio Mobile Indonesia
+                        </div>
+                        <h1 class="font-heading font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.1]">
+                            Gudangnya Para <span class="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">Remixer</span> Kreatif.
+                        </h1>
+                        <p class="text-zinc-400 text-sm sm:text-base max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                            Eksplorasi ribuan preset, file project <code class="text-indigo-300 bg-indigo-500/10 px-1.5 py-0.5 rounded">.flm</code>, dan sample pack siap pakai. Bebas request lagu favoritmu langsung ke kreator.
+                        </p>
+                        <div class="pt-2 flex flex-wrap justify-center lg:justify-start gap-3">
+                            <button onclick="switchTab('projects')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-6 py-3 rounded-xl text-sm transition shadow-lg shadow-indigo-600/30">Jelajahi FLM</button>
+                            <button onclick="switchTab('requests')" class="bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold px-6 py-3 rounded-xl text-sm transition">Buat Request</button>
+                        </div>
+                    </div>
+
+                    <!-- Bento Live Stats -->
+                    <div class="w-full lg:w-80 bg-zinc-950/70 backdrop-blur-xl rounded-2xl p-5 border border-white/10 space-y-3.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Live Platform Stats</span>
+                            <span class="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">● ONLINE</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-zinc-900/90 border border-white/5 rounded-xl p-3.5">
+                                <div class="text-zinc-400 text-xs">Total File</div>
+                                <div class="font-heading font-extrabold text-2xl text-white mt-0.5" id="stat-files">0</div>
+                            </div>
+                            <div class="bg-zinc-900/90 border border-white/5 rounded-xl p-3.5">
+                                <div class="text-zinc-400 text-xs">Total Request</div>
+                                <div class="font-heading font-extrabold text-2xl text-amber-400 mt-0.5" id="stat-reqs">0</div>
+                            </div>
+                        </div>
+                        <div class="bg-zinc-900/90 border border-white/5 rounded-xl p-3 flex items-center justify-between text-xs">
+                            <span class="text-zinc-400">Total Unduhan Global</span>
+                            <span class="font-bold text-indigo-400" id="stat-downloads">0x</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIP Promo Banner -->
+            <div onclick="switchTab('membership')" class="group relative rounded-2xl p-5 sm:p-6 bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-zinc-900 border border-amber-500/30 flex flex-col sm:flex-row items-center justify-between gap-4 cursor-pointer hover:border-amber-400/60 transition">
+                <div class="flex items-center gap-4 text-center sm:text-left">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-2xl shrink-0">👑</div>
+                    <div>
+                        <div class="flex items-center justify-center sm:justify-start gap-2">
+                            <h3 class="font-heading font-bold text-base sm:text-lg text-white">Upgrade ke Role Donatur</h3>
+                            <span class="text-[10px] font-extrabold bg-amber-400 text-zinc-950 px-2 py-0.5 rounded-full">RP 5.000</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Hapus batas download harian 5x & dapatkan prioritas request lagu permanen!</p>
+                    </div>
+                </div>
+                <span class="w-full sm:w-auto text-center bg-amber-400 group-hover:bg-amber-300 text-zinc-950 font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm transition shrink-0">Lihat Benefit →</span>
+            </div>
+
+            <!-- Bento Grid: Leaderboard & Community -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Top Remixer Leaderboard -->
+                <div class="lg:col-span-2 glass-card rounded-2xl p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="font-heading font-bold text-lg sm:text-xl text-white flex items-center gap-2">🏆 Top Kontributor</h2>
+                        <span class="text-xs text-zinc-400">Berdasarkan jumlah upload</span>
+                    </div>
+                    <div id="leaderboard-list" class="space-y-3">
+                        <div class="text-center text-zinc-500 py-6 text-sm">Memuat leaderboard...</div>
+                    </div>
+                </div>
+
+                <!-- Komunitas & Sosial Media -->
+                <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+                    <div>
+                        <h2 class="font-heading font-bold text-lg sm:text-xl text-white">🌐 Komunitas Resmi</h2>
+                        <p class="text-xs sm:text-sm text-zinc-400 mt-1">Gabung saluran info update FLM terbaru, tutorial remix, dan sharing preset.</p>
+                    </div>
+                    <div class="space-y-3">
+                        <a href="https://youtube.com/@Verafvnky" target="_blank" class="flex items-center justify-between p-3.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 font-semibold text-sm transition">
+                            <span class="flex items-center gap-2.5">▶️ YouTube Vera Remixer</span>
+                            <span>↗</span>
+                        </a>
+                        <a href="https://whatsapp.com/channel/0029VbDefoI1iUxVkUeUCN2D" target="_blank" class="flex items-center justify-between p-3.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-300 font-semibold text-sm transition">
+                            <span class="flex items-center gap-2.5">💬 Saluran WhatsApp</span>
+                            <span>↗</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. GUDANG FLM -->
+        <div id="projects" class="tab-content space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h1 class="font-heading font-extrabold text-2xl sm:text-3xl text-white">🎹 Gudang FLM</h1>
+                    <p class="text-xs sm:text-sm text-zinc-400">Kumpulan project FL Studio Mobile siap remix.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="toggleBookmarkFilter('flm')" id="btn-fav-flm" class="bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition">🔖 Tersimpan</button>
+                    <button onclick="checkAuthAndOpenModal('upload-flm-modal')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm shadow-lg shadow-indigo-600/25 transition">+ Upload FLM</button>
+                </div>
+            </div>
+
+            <!-- Search & Genre Filter Bar -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <span class="absolute left-3.5 top-2.5 text-zinc-500 text-sm">🔍</span>
+                    <input type="text" id="search-flm" oninput="renderProjectsDOM()" placeholder="Cari judul FLM atau nama kreator..." class="w-full bg-zinc-900/90 border border-white/10 focus:border-indigo-500 rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none transition">
+                </div>
+                <select id="filter-flm-genre" onchange="renderProjectsDOM()" class="bg-zinc-900/90 border border-white/10 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-zinc-300 outline-none">
+                    <option value="ALL">Semua Genre</option>
+                </select>
+                <select id="sort-flm" onchange="renderProjectsDOM()" class="bg-zinc-900/90 border border-white/10 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-zinc-300 outline-none">
+                    <option value="newest">Terbaru</option>
+                    <option value="popular">Terpopuler (Likes)</option>
+                    <option value="downloads">Paling Banyak Diunduh</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5" id="product-grid"></div>
+        </div>
+
+        <!-- 3. GUDANG SAMPLE -->
+        <div id="samples" class="tab-content space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h1 class="font-heading font-extrabold text-2xl sm:text-3xl text-white">📦 Sample Pack</h1>
+                    <p class="text-xs sm:text-sm text-zinc-400">Drumkit, vocal chop, bassline, dan SFX pilihan.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="toggleBookmarkFilter('sample')" id="btn-fav-sample" class="bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition">🔖 Tersimpan</button>
+                    <button onclick="checkAuthAndOpenModal('upload-sample-modal')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm shadow-lg shadow-emerald-600/25 transition">+ Upload Sample</button>
+                </div>
+            </div>
+
+            <!-- Search Bar Sample -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <span class="absolute left-3.5 top-2.5 text-zinc-500 text-sm">🔍</span>
+                    <input type="text" id="search-sample" oninput="renderSamplesDOM()" placeholder="Cari nama sample pack atau kreator..." class="w-full bg-zinc-900/90 border border-white/10 focus:border-emerald-500 rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none transition">
+                </div>
+                <select id="sort-sample" onchange="renderSamplesDOM()" class="bg-zinc-900/90 border border-white/10 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-zinc-300 outline-none">
+                    <option value="newest">Terbaru</option>
+                    <option value="popular">Terpopuler (Likes)</option>
+                    <option value="downloads">Paling Banyak Diunduh</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5" id="sample-grid"></div>
+        </div>
+
+        <!-- 4. REQUEST HUB -->
+        <div id="requests" class="tab-content space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h1 class="font-heading font-extrabold text-2xl sm:text-3xl text-white">📝 Request Hub</h1>
+                    <p class="text-xs sm:text-sm text-zinc-400">Vote request lagu favoritmu biar cepat digarap kreator!</p>
+                </div>
+                <button onclick="checkAuthAndOpenModal('add-request-modal')" class="bg-white text-zinc-950 hover:bg-zinc-200 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition self-start sm:self-auto">+ Buat Request Baru</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="request-grid">
+                <div class="col-span-full text-center text-zinc-500 py-10 text-sm">Memuat daftar request...</div>
+            </div>
+        </div>
+
+        <!-- 5. MEMBERSHIP VIP -->
+        <div id="membership" class="tab-content">
+            <div class="max-w-lg mx-auto mt-4">
+                <div class="relative rounded-3xl p-6 sm:p-8 bg-zinc-900 border border-amber-500/40 shadow-2xl overflow-hidden text-center">
+                    <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500"></div>
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-3xl mb-4">💎</div>
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-amber-400">Membership Permanen</span>
+                    <h3 class="font-heading font-extrabold text-2xl sm:text-3xl text-white mt-1">Role [ Donatur ]</h3>
+                    <div class="my-5">
+                        <span class="font-heading font-extrabold text-4xl sm:text-5xl text-white">Rp 5.000</span>
+                        <span class="text-xs sm:text-sm text-zinc-400 block mt-1">Sekali bayar, aktif selamanya</span>
+                    </div>
+                    <ul class="text-left space-y-3 mb-7 text-xs sm:text-sm text-zinc-300 bg-zinc-950/60 p-5 rounded-2xl border border-white/5">
+                        <li class="flex items-center gap-2.5"><span class="text-emerald-400 font-bold">✓</span> Unlimited Download FLM & Sample tanpa batas harian</li>
+                        <li class="flex items-center gap-2.5"><span class="text-emerald-400 font-bold">✓</span> Badge eksklusif emas [ Donatur ] di profil & komentar</li>
+                        <li class="flex items-center gap-2.5"><span class="text-emerald-400 font-bold">✓</span> Prioritas pengerjaan di Request Hub</li>
+                        <li class="flex items-center gap-2.5"><span class="text-emerald-400 font-bold">✓</span> Mendukung server Clipz Gank tetap aktif 24/7</li>
+                    </ul>
+                    <a href="https://wa.me/6285129981831?text=Bang%20mau%20beli%20Role%20Donatur%20ClipzGank" target="_blank" class="block w-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-extrabold py-3.5 rounded-xl text-sm transition shadow-lg shadow-amber-500/20">Beli Sekarang via WhatsApp</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. ADMIN / OWNER DASHBOARD -->
+        <div id="admin" class="tab-content space-y-6">
+            <div>
+                <h1 class="font-heading font-extrabold text-2xl sm:text-3xl text-white">⚙️ Dashboard Owner</h1>
+                <p class="text-xs sm:text-sm text-zinc-400">Kelola role pengguna (Member, Donatur, Owner) secara real-time.</p>
+            </div>
+            
+            <div class="glass-card rounded-2xl p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <h3 class="font-heading font-bold text-base sm:text-lg text-white">Daftar Pengguna Terdaftar</h3>
+                    <input type="text" id="search-admin-user" oninput="filterAdminUsers()" placeholder="Cari username / email..." class="bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white outline-none w-full sm:w-64">
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm whitespace-nowrap">
+                        <thead class="bg-zinc-950/80 text-zinc-400 border-b border-white/10">
+                            <tr>
+                                <th class="p-3 rounded-tl-xl">Username</th>
+                                <th class="p-3">Email</th>
+                                <th class="p-3">Role</th>
+                                <th class="p-3 rounded-tr-xl">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-user-list" class="divide-y divide-white/5">
+                            <tr><td colspan="4" class="p-6 text-center text-zinc-500">Memuat data pengguna...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODALS -->
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal-overlay fixed inset-0 z-[100] bg-black/75 backdrop-blur-md items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-white/10 rounded-2xl w-full max-w-sm overflow-hidden modal-box scale-95 shadow-2xl">
+            <div class="px-6 py-4 border-b border-white/10 flex justify-between items-center bg-zinc-950/50">
+                <h3 class="font-heading font-extrabold text-base text-white" id="auth-title">MASUK AKUN</h3>
+                <button onclick="closeModal('auth-modal')" class="text-zinc-400 hover:text-white font-bold">✕</button>
+            </div>
+            <form id="auth-form" class="p-6 space-y-4">
+                <div id="auth-error" class="hidden bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-medium p-3 rounded-xl"></div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Email</label>
+                    <input type="email" id="auth-email" required placeholder="nama@email.com" class="w-full bg-zinc-950 border border-white/10 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Password</label>
+                    <div class="relative">
+                        <input type="password" id="auth-password" required placeholder="••••••••" class="w-full bg-zinc-950 border border-white/10 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                        <button type="button" onclick="togglePassword()" class="absolute right-3.5 top-2.5 text-sm opacity-70 hover:opacity-100">👁️</button>
+                    </div>
+                </div>
+                <button type="submit" id="auth-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 text-sm rounded-xl transition shadow-lg shadow-indigo-600/25">LOGIN</button>
+                <p class="text-center text-xs text-zinc-400">
+                    <span id="auth-switch-text">Belum punya akun?</span>
+                    <span class="text-indigo-400 hover:text-indigo-300 font-bold cursor-pointer ml-1" id="auth-switch-btn" onclick="toggleAuthMode()">Daftar Sekarang</span>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Profile Modal (Dengan Form Inline Ubah Nama yang Fixed!) -->
+    <div id="profile-modal" class="modal-overlay fixed inset-0 z-[100] bg-black/75 backdrop-blur-md items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-white/10 rounded-2xl w-full max-w-sm modal-box scale-95 overflow-hidden shadow-2xl">
+            <div class="border-b border-white/10 px-6 py-4 flex justify-between items-center bg-zinc-950/50">
+                <h3 class="font-heading font-bold text-base text-white">Profil Remixer</h3>
+                <button onclick="closeModal('profile-modal')" class="text-zinc-400 hover:text-white font-bold">✕</button>
+            </div>
+            <div class="p-6 flex flex-col items-center">
+                <img id="modal-avatar-img" src="" class="w-20 h-20 rounded-full border-2 border-indigo-500 shadow-lg mb-3">
+                <h2 id="modal-username" class="font-heading text-xl font-extrabold text-white">User</h2>
+                <span id="modal-role-badge" class="mt-1.5 px-3 py-0.5 text-[10px] font-extrabold rounded-full">[ Member ]</span>
+                
+                <div class="w-full grid grid-cols-2 gap-2.5 mt-4 text-center">
+                    <div class="bg-zinc-950/80 border border-white/5 rounded-xl p-2.5">
+                        <div class="text-[11px] text-zinc-400">Sisa Kuota Hari Ini</div>
+                        <div id="modal-quota" class="font-bold text-sm text-indigo-400 mt-0.5">5</div>
+                    </div>
+                    <div class="bg-zinc-950/80 border border-white/5 rounded-xl p-2.5">
+                        <div class="text-[11px] text-zinc-400">Total Upload</div>
+                        <div id="modal-upload-count" class="font-bold text-sm text-emerald-400 mt-0.5">0 File</div>
+                    </div>
+                </div>
+
+                <!-- Form Inline Ubah Username (Pengganti prompt() yang sering diblokir) -->
+                <div class="w-full mt-5 pt-4 border-t border-white/10">
+                    <label class="block text-[11px] font-semibold text-zinc-400 mb-1.5">Ubah Username (Maks. 18 karakter)</label>
+                    <form id="change-name-form" class="flex gap-2">
+                        <input type="text" id="new-username-input" maxlength="18" required placeholder="Nama baru..." class="flex-1 bg-zinc-950 border border-white/10 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-xs text-white outline-none">
+                        <button type="submit" id="save-name-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition shrink-0">Simpan</button>
+                    </form>
+                </div>
+                
+                <button onclick="handleLogout()" class="w-full mt-4 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 font-bold py-2.5 rounded-xl text-xs transition">Keluar (Logout)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Request Modal -->
+    <div id="add-request-modal" class="modal-overlay fixed inset-0 z-[100] bg-black/75 backdrop-blur-md items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-white/10 rounded-2xl w-full max-w-md modal-box scale-95 overflow-hidden shadow-2xl">
+            <div class="border-b border-white/10 px-6 py-4 flex justify-between items-center bg-zinc-950/50">
+                <h3 class="font-heading font-bold text-base text-white">Buat Request FLM</h3>
+                <button onclick="closeModal('add-request-modal')" class="text-zinc-400 hover:text-white font-bold">✕</button>
+            </div>
+            <form id="add-request-form" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Judul Lagu / Style</label>
+                    <input type="text" id="req-title" required placeholder="Cth: FLM Jedag Jedug Lagu X" class="w-full bg-zinc-950 border border-white/10 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Detail & Referensi Link</label>
+                    <textarea id="req-desc" required placeholder="Tulis BPM, style yang dimau, atau link YouTube referensinya..." class="w-full bg-zinc-950 border border-white/10 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none h-24"></textarea>
+                </div>
+                <button type="submit" id="req-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 text-sm rounded-xl transition">Kirim Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Comments Modal -->
+    <div id="comments-modal" class="modal-overlay fixed inset-0 z-[100] bg-black/75 backdrop-blur-md items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-white/10 rounded-2xl w-full max-w-md modal-box scale-95 flex flex-col h-[78vh] shadow-2xl overflow-hidden">
+            <div class="border-b border-white/10 px-5 py-4 flex justify-between items-center bg-zinc-950/80 shrink-0">
+                <h3 class="font-heading font-bold text-sm text-white truncate max-w-[85%]" id="comments-title">Komentar</h3>
+                <button onclick="closeModal('comments-modal')" class="text-zinc-400 hover:text-white font-bold">✕</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 space-y-3 bg-zinc-950/40" id="comments-list"></div>
+            <form id="add-comment-form" class="p-3.5 border-t border-white/10 bg-zinc-900 flex gap-2 shrink-0">
+                <input type="hidden" id="comment-post-id">
+                <input type="text" id="comment-text" required placeholder="Tulis komentar..." class="flex-1 bg-zinc-950 border border-white/10 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white outline-none">
+                <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition">Kirim</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Upload FLM Modal -->
+    <div id="upload-flm-modal" class="modal-overlay fixed inset-0 z-[100] bg-black/75 backdrop-blur-md items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-white/10 rounded-2xl w-full max-w-sm modal-box scale-95 overflow-hidden shadow-2xl">
+            <div class="border-b border-white/10 px-6 py-4 flex justify-between items-center bg-zinc-950/50">
+                <h3 class="font-heading font-bold text-base text-white">Upload Project FLM</h3>
+                <button onclick="closeModal('upload-flm-modal')" class="text-zinc-400 hover:text-white font-bold">✕</button>
+            </div>
+            <form id="upload-flm-form" class="p-6 space-y-3.5">
+                <input type="text" id="flm-title" required placeholder="Judul Project" class="w-full bg-zinc-950 border border-white/10 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                <input type="text" id="flm-style" required placeholder="Genre / Style (Cth: Breakbeat, Koplo, Hoodtrap)" class="w-full bg-zinc-950 border border-white/10 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                <input type="text" id="flm-bpm" placeholder="BPM & Key (Opsional, Cth: 135 BPM - Am)" class="w-full bg-zinc-950 border border-white/10 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                <input type="url" id="flm-thumbnail" placeholder="Link Cover/Thumbnail (Opsional)" class="w-full bg-zinc-950 border border-white/10 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                <input type="url" id="flm-link" required placeholder="Link Download (GDrive/Mediafire)" class="w-full bg-zinc-950 border border-white/10 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                <button type="submit" id="flm-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 text-sm rounded-xl transition">Bagikan FLM</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Upload Sample Modal -->
+    <div id="upload-sample-modal" class="modal-overlay fixed inset-0 z-[100] bg-black/75 backdrop-blur-md items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-white/10 rounded-2xl w-full max-w-sm modal-box scale-95 overflow-hidden shadow-2xl">
+            <div class="border-b border-white/10 px-6 py-4 flex justify-between items-center bg-zinc-950/50">
+                <h3 class="font-heading font-bold text-base text-white">Upload Sample Pack</h3>
+                <button onclick="closeModal('upload-sample-modal')" class="text-zinc-400 hover:text-white font-bold">✕</button>
+            </div>
+            <form id="upload-sample-form" class="p-6 space-y-3.5">
+                <input type="text" id="sample-title" required placeholder="Nama Sample Pack" class="w-full bg-zinc-950 border border-white/10 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                <input type="text" id="sample-size" required placeholder="Ukuran File (Cth: 25 MB)" class="w-full bg-zinc-950 border border-white/10 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                <input type="url" id="sample-thumbnail" placeholder="Link Cover/Thumbnail (Opsional)" class="w-full bg-zinc-950 border border-white/10 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                <input type="url" id="sample-link" required placeholder="Link Download (GDrive/Mediafire)" class="w-full bg-zinc-950 border border-white/10 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                <button type="submit" id="sample-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 text-sm rounded-xl transition">Bagikan Sample</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Berhasil!</div>
+
+    <!-- FIREBASE & APP LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, where, deleteDoc, doc, setDoc, getDoc, getDocs, updateDoc, increment, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDtnfCOkV2yJjC-z-LOVij7uEZcAPjgErw",
+            authDomain: "clipzgank.firebaseapp.com",
+            projectId: "clipzgank",
+            storageBucket: "clipzgank.firebasestorage.app",
+            messagingSenderId: "1025375006119",
+            appId: "1:1025375006119:web:f2f4837376b7c7adbc5a82"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        const ADMIN_EMAIL = "akunpribadi112254@gmail.com"; 
+        
+        let currentUser = null;
+        let userData = null; 
+        let isLoginMode = true; 
+        
+        let allProjects = [];
+        let allSamples = [];
+        let allRequests = [];
+        let allAdminUsers = [];
+        let activeCommentsUnsubscribe = null;
+
+        let filterBookmarkFlm = false;
+        let filterBookmarkSample = false;
+
+        // UI Helpers
+        window.switchTab = (tabId) => {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.nav-pill').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll(`.nav-pill[data-target="${tabId}"]`).forEach(btn => btn.classList.add('active'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.openModal = (modalId) => {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('show');
+            setTimeout(() => { modal.querySelector('.modal-box').classList.replace('scale-95', 'scale-100'); }, 10);
+            if (modalId === 'profile-modal' && userData) {
+                document.getElementById('new-username-input').value = userData.username || '';
+            }
+        };
+
+        window.closeModal = (modalId) => {
+            const modal = document.getElementById(modalId);
+            modal.querySelector('.modal-box').classList.replace('scale-100', 'scale-95');
+            setTimeout(() => { modal.classList.remove('show'); }, 250);
+            if(modalId === 'comments-modal' && activeCommentsUnsubscribe) {
+                activeCommentsUnsubscribe(); activeCommentsUnsubscribe = null;
+            }
+        };
+
+        window.showToast = (msg, err=false) => {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.style.background = err ? "#e11d48" : "#10b981";
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        };
+
+        window.togglePassword = () => {
+            const p = document.getElementById('auth-password');
+            p.type = p.type === 'password' ? 'text' : 'password';
+        };
+
+        window.toggleAuthMode = () => {
+            isLoginMode = !isLoginMode;
+            document.getElementById('auth-title').innerText = isLoginMode ? "MASUK AKUN" : "DAFTAR AKUN BARU";
+            document.getElementById('auth-submit-btn').innerText = isLoginMode ? "LOGIN" : "DAFTAR";
+            document.getElementById('auth-switch-text').innerText = isLoginMode ? "Belum punya akun?" : "Sudah punya akun?";
+            document.getElementById('auth-switch-btn').innerText = isLoginMode ? "Daftar Sekarang" : "Login di sini";
+        };
+
+        window.checkAuthAndOpenModal = (modalId) => {
+            if(currentUser) window.openModal(modalId);
+            else { window.showToast("Login dulu bre!", true); window.openModal('auth-modal'); }
+        };
+
+        // FIXED: GANTI NAMA VIA FORM INLINE + SINKRONISASI KE POSTINGAN LAMA
+        document.getElementById('change-name-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+            const inputEl = document.getElementById('new-username-input');
+            const btn = document.getElementById('save-name-btn');
+            const newName = inputEl.value.trim();
+
+            if (!newName || newName.length < 2 || newName.length > 18) {
+                return window.showToast("Nama harus 2 - 18 karakter!", true);
+            }
+            if (newName === userData.username) {
+                return window.showToast("Nama masih sama bre!", true);
+            }
+
+            btn.disabled = true;
+            btn.innerText = "...";
+
+            try {
+                // Pastikan dokumen user ada di Firestore (pakai setDoc merge agar aman jika akun lama belum punya doc)
+                await setDoc(doc(db, "users", currentUser.uid), {
+                    uid: currentUser.uid,
+                    email: currentUser.email,
+                    username: newName,
+                    role: userData.role || (currentUser.email === ADMIN_EMAIL ? "Owner" : "Member")
+                }, { merge: true });
+
+                userData.username = newName;
+                document.getElementById('modal-username').innerText = newName;
+
+                const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(newName)}&background=6366f1&color=fff&bold=true&size=100`;
+                document.getElementById('modal-avatar-img').src = avatarUrl;
+                const dtImg = document.querySelector('#auth-container-desktop img');
+                const mbImg = document.querySelector('#auth-container-mobile img');
+                if(dtImg) dtImg.src = avatarUrl;
+                if(mbImg) mbImg.src = avatarUrl;
+
+                // Update nama di FLM, Sample, dan Request milik user agar konsisten
+                const updatePromises = [];
+                allProjects.filter(p => p.userId === currentUser.uid).forEach(p => {
+                    updatePromises.push(updateDoc(doc(db, "flm_projects", p.id), { uploaderName: newName }));
+                });
+                allSamples.filter(s => s.userId === currentUser.uid).forEach(s => {
+                    updatePromises.push(updateDoc(doc(db, "samples", s.id), { uploaderName: newName }));
+                });
+                allRequests.filter(r => r.userId === currentUser.uid).forEach(r => {
+                    updatePromises.push(updateDoc(doc(db, "requests", r.id), { requesterName: newName }));
+                });
+                await Promise.allSettled(updatePromises);
+
+                window.showToast("Username berhasil diperbarui!");
+            } catch (err) {
+                window.showToast("Gagal ubah nama: " + err.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Simpan";
+            }
+        });
+
+        // ADMIN PANEL
+        window.loadAdminUsers = async () => {
+            try {
+                const q = query(collection(db, "users"), orderBy("createdAt", "desc"));
+                const snap = await getDocs(q);
+                allAdminUsers = [];
+                snap.forEach(d => allAdminUsers.push({ docId: d.id, ...d.data() }));
+                renderAdminUsersTable(allAdminUsers);
+            } catch (e) {
+                document.getElementById('admin-user-list').innerHTML = `<tr><td colspan="4" class="p-4 text-center text-rose-400">Gagal memuat: ${e.message}</td></tr>`;
+            }
+        };
+
+        window.filterAdminUsers = () => {
+            const kw = document.getElementById('search-admin-user').value.toLowerCase();
+            const filtered = allAdminUsers.filter(u =>
+                (u.username || '').toLowerCase().includes(kw) || (u.email || '').toLowerCase().includes(kw)
+            );
+            renderAdminUsersTable(filtered);
+        };
+
+        function renderAdminUsersTable(list) {
+            let html = '';
+            list.forEach(u => {
+                let roleBtn = '';
+                if (currentUser && u.uid === currentUser.uid) {
+                    roleBtn = '<span class="text-xs font-semibold text-zinc-500">Anda (Owner)</span>';
+                } else if (u.role === 'Member') {
+                    roleBtn = `
+                        <button onclick="changeUserRole('${u.docId}', 'Donatur')" class="bg-amber-400 text-zinc-950 font-bold px-2.5 py-1 rounded-lg text-[11px] hover:bg-amber-300 mr-1.5 transition">+ Donatur</button>
+                        <button onclick="changeUserRole('${u.docId}', 'Owner')" class="bg-rose-500 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] hover:bg-rose-400 transition">+ Admin</button>
+                    `;
+                } else if (u.role === 'Donatur') {
+                    roleBtn = `
+                        <button onclick="changeUserRole('${u.docId}', 'Member')" class="bg-zinc-700 text-zinc-200 font-bold px-2.5 py-1 rounded-lg text-[11px] hover:bg-zinc-600 mr-1.5 transition">Set Member</button>
+                        <button onclick="changeUserRole('${u.docId}', 'Owner')" class="bg-rose-500 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] hover:bg-rose-400 transition">+ Admin</button>
+                    `;
+                } else if (u.role === 'Owner') {
+                    roleBtn = `<button onclick="changeUserRole('${u.docId}', 'Member')" class="bg-zinc-700 text-zinc-200 font-bold px-2.5 py-1 rounded-lg text-[11px] hover:bg-zinc-600 transition">Copot Admin</button>`;
+                }
+
+                const roleBadge = u.role === 'Owner' ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
+                    : u.role === 'Donatur' ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                    : 'bg-zinc-800 text-zinc-300 border-white/10';
+
+                html += `
+                    <tr class="hover:bg-white/[0.02] transition-colors">
+                        <td class="p-3 font-bold text-white">${u.username}</td>
+                        <td class="p-3 text-zinc-400 text-xs">${u.email}</td>
+                        <td class="p-3"><span class="px-2.5 py-0.5 text-[10px] uppercase font-extrabold rounded-full border ${roleBadge}">${u.role}</span></td>
+                        <td class="p-3 whitespace-nowrap">${roleBtn}</td>
+                    </tr>
+                `;
+            });
+            document.getElementById('admin-user-list').innerHTML = html || '<tr><td colspan="4" class="p-6 text-center text-zinc-500">User tidak ditemukan.</td></tr>';
+        }
+
+        window.changeUserRole = async (uid, newRole) => {
+            if (confirm(`Ubah role user ini menjadi ${newRole}?`)) {
+                try {
+                    await updateDoc(doc(db, "users", uid), { role: newRole });
+                    window.showToast(`Role diubah menjadi ${newRole}!`);
+                    loadAdminUsers();
+                } catch(e) { window.showToast("Gagal ubah role: " + e.message, true); }
+            }
+        };
+
+        // AUTH & PROFILE
+        document.getElementById('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const em = document.getElementById('auth-email').value;
+            const pw = document.getElementById('auth-password').value;
+            const err = document.getElementById('auth-error');
+            const btn = document.getElementById('auth-submit-btn');
+            btn.disabled = true; btn.innerText = "Memproses..."; err.classList.add('hidden');
+
+            try {
+                if(isLoginMode) {
+                    await signInWithEmailAndPassword(auth, em, pw);
+                    window.showToast("Selamat datang kembali!");
+                } else {
+                    const res = await createUserWithEmailAndPassword(auth, em, pw);
+                    const uid = res.user.uid;
+                    const baseName = em.split('@')[0].replace(/[^a-zA-Z0-9]/g, '');
+                    const autoUsername = `${baseName.charAt(0).toUpperCase() + baseName.slice(1)}-${Math.floor(Math.random()*90)+10}`;
+                    const role = (em === ADMIN_EMAIL) ? "Owner" : "Member";
+                    
+                    await setDoc(doc(db, "users", uid), {
+                        uid, email: em, username: autoUsername, role, 
+                        downloadCount: 0, lastDownloadDate: "", bookmarks: [], createdAt: serverTimestamp()
+                    });
+                    window.showToast("Akun berhasil dibuat!");
+                }
+                window.closeModal('auth-modal');
+                document.getElementById('auth-form').reset();
+            } catch (error) {
+                err.innerText = error.message.replace("Firebase: ", "");
+                err.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = isLoginMode ? "LOGIN" : "DAFTAR";
+            }
+        });
+
+        window.handleLogout = async () => {
+            if(confirm("Yakin mau keluar dari akun?")) {
+                await signOut(auth);
+                window.closeModal('profile-modal');
+                window.showToast("Berhasil logout!");
+            }
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            const authDT = document.getElementById('auth-container-desktop');
+            const authMB = document.getElementById('auth-container-mobile');
+            const adminBtn = document.getElementById('nav-admin');
+
+            if (user) {
+                const userRef = doc(db, "users", user.uid);
+                const snap = await getDoc(userRef);
+                if(snap.exists()) {
+                    userData = snap.data();
+                } else {
+                    userData = {
+                        uid: user.uid,
+                        email: user.email,
+                        username: user.email.split('@')[0],
+                        role: user.email === ADMIN_EMAIL ? 'Owner' : 'Member',
+                        downloadCount: 0,
+                        lastDownloadDate: "",
+                        bookmarks: []
+                    };
+                    await setDoc(userRef, { ...userData, createdAt: serverTimestamp() });
+                }
+                if (!userData.bookmarks) userData.bookmarks = [];
+                
+                const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(userData.username)}&background=6366f1&color=fff&bold=true&size=100`;
+                const avatarHtml = `
+                    <button onclick="openModal('profile-modal')" class="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 pl-1.5 pr-3 py-1 rounded-full transition">
+                        <img src="${avatarUrl}" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full">
+                        <span class="text-xs font-bold text-white max-w-[90px] truncate hidden sm:inline">${userData.username}</span>
+                    </button>`;
+                
+                authDT.innerHTML = avatarHtml;
+                authMB.innerHTML = avatarHtml;
+                
+                document.getElementById('modal-avatar-img').src = avatarUrl;
+                document.getElementById('modal-username').innerText = userData.username;
+                const badge = document.getElementById('modal-role-badge');
+                badge.innerText = `[ ${userData.role} ]`;
+                badge.className = 'mt-1.5 px-3 py-0.5 text-[10px] uppercase font-extrabold rounded-full ' + 
+                    (userData.role==='Owner' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                    : userData.role==='Donatur' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                    : 'bg-zinc-800 text-zinc-300 border border-white/10');
+                
+                let sisa = "Unlimited ∞";
+                if(userData.role === 'Member') {
+                    const today = new Date().toDateString();
+                    sisa = ((userData.lastDownloadDate === today) ? Math.max(0, 5 - (userData.downloadCount || 0)) : 5) + " / 5";
+                }
+                document.getElementById('modal-quota').innerText = sisa;
+
+                if(userData.role === 'Owner') {
+                    adminBtn.classList.remove('hidden');
+                    loadAdminUsers();
+                } else {
+                    adminBtn.classList.add('hidden');
+                }
+            } else {
+                userData = null;
+                adminBtn.classList.add('hidden');
+                const btnLoginHtml = `<button onclick="openModal('auth-modal')" class="bg-white text-zinc-950 hover:bg-indigo-50 font-bold px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm transition">Masuk</button>`;
+                authDT.innerHTML = btnLoginHtml;
+                authMB.innerHTML = btnLoginHtml;
+            }
+            updateProfileUploadCount();
+            renderProjectsDOM();
+            renderSamplesDOM();
+            renderRequestsDOM();
+        });
+
+        function updateProfileUploadCount() {
+            if (!currentUser) return;
+            const total = allProjects.filter(p => p.userId === currentUser.uid).length + allSamples.filter(s => s.userId === currentUser.uid).length;
+            const el = document.getElementById('modal-upload-count');
+            if (el) el.innerText = `${total} File`;
+        }
+
+        // DOWNLOAD + TRACKING COUNTER
+        window.handleDownload = async (col, docId, url) => {
+            if(!currentUser) return window.showToast("Login dulu buat download!", true);
+
+            const incrementDownloadStat = async () => {
+                try { await updateDoc(doc(db, col, docId), { downloads: increment(1) }); } catch(_) {}
+            };
+
+            if(userData.role === 'Owner' || userData.role === 'Donatur') {
+                incrementDownloadStat();
+                window.open(url, '_blank');
+                return;
+            }
+            
+            const today = new Date().toDateString();
+            const userRef = doc(db, "users", currentUser.uid);
+            
+            try {
+                const freshSnap = await getDoc(userRef);
+                const freshData = freshSnap.data() || { downloadCount: 0, lastDownloadDate: "" };
+                
+                if (freshData.lastDownloadDate !== today) {
+                    await updateDoc(userRef, { downloadCount: 1, lastDownloadDate: today });
+                    incrementDownloadStat();
+                    window.open(url, '_blank');
+                    userData.downloadCount = 1; userData.lastDownloadDate = today;
+                } else if ((freshData.downloadCount || 0) < 5) {
+                    await updateDoc(userRef, { downloadCount: (freshData.downloadCount || 0) + 1 });
+                    incrementDownloadStat();
+                    window.open(url, '_blank');
+                    userData.downloadCount = (freshData.downloadCount || 0) + 1;
+                } else {
+                    window.showToast("Limit 5x download harian habis! Upgrade VIP ⭐", true);
+                }
+                
+                let sisa = Math.max(0, 5 - (userData.downloadCount || 0));
+                document.getElementById('modal-quota').innerText = `${sisa} / 5`;
+            } catch(e) { window.showToast("Gagal proses download: " + e.message, true); }
+        };
+
+        // LIKE & BOOKMARK FEATURES
+        window.toggleLike = async (col, id) => {
+            if (!currentUser) return window.showToast("Login dulu buat like!", true);
+            const list = col === 'flm_projects' ? allProjects : allSamples;
+            const item = list.find(x => x.id === id);
+            if (!item) return;
+            const likes = item.likes || [];
+            const hasLiked = likes.includes(currentUser.uid);
+            try {
+                await updateDoc(doc(db, col, id), {
+                    likes: hasLiked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+                });
+            } catch (e) { window.showToast("Gagal like: " + e.message, true); }
+        };
+
+        window.toggleBookmark = async (id) => {
+            if (!currentUser) return window.showToast("Login dulu buat simpan file!", true);
+            const bms = userData.bookmarks || [];
+            const exists = bms.includes(id);
+            try {
+                await updateDoc(doc(db, "users", currentUser.uid), {
+                    bookmarks: exists ? arrayRemove(id) : arrayUnion(id)
+                });
+                if (exists) userData.bookmarks = bms.filter(x => x !== id);
+                else userData.bookmarks.push(id);
+                window.showToast(exists ? "Dihapus dari tersimpan" : "Disimpan ke bookmark!");
+                renderProjectsDOM();
+                renderSamplesDOM();
+            } catch (e) { window.showToast("Gagal simpan: " + e.message, true); }
+        };
+
+        window.toggleBookmarkFilter = (type) => {
+            if (!currentUser) return window.showToast("Login dulu buat lihat tersimpan!", true);
+            if (type === 'flm') {
+                filterBookmarkFlm = !filterBookmarkFlm;
+                const btn = document.getElementById('btn-fav-flm');
+                btn.classList.toggle('!border-indigo-500', filterBookmarkFlm);
+                btn.classList.toggle('!text-indigo-400', filterBookmarkFlm);
+                renderProjectsDOM();
+            } else {
+                filterBookmarkSample = !filterBookmarkSample;
+                const btn = document.getElementById('btn-fav-sample');
+                btn.classList.toggle('!border-emerald-500', filterBookmarkSample);
+                btn.classList.toggle('!text-emerald-400', filterBookmarkSample);
+                renderSamplesDOM();
+            }
+        };
+
+        // REQUEST UPVOTE & STATUS DONE
+        window.toggleUpvoteRequest = async (id) => {
+            if (!currentUser) return window.showToast("Login dulu buat vote!", true);
+            const req = allRequests.find(r => r.id === id);
+            if (!req) return;
+            const votes = req.upvotes || [];
+            const voted = votes.includes(currentUser.uid);
+            try {
+                await updateDoc(doc(db, "requests", id), {
+                    upvotes: voted ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+                });
+            } catch (e) { window.showToast("Gagal vote: " + e.message, true); }
+        };
+
+        window.toggleRequestStatus = async (id, currentStatus) => {
+            const nextStatus = currentStatus === 'done' ? 'pending' : 'done';
+            try {
+                await updateDoc(doc(db, "requests", id), { status: nextStatus });
+                window.showToast(nextStatus === 'done' ? "Ditandai Selesai!" : "Dikembalikan ke Pending");
+            } catch (e) { window.showToast("Gagal ubah status: " + e.message, true); }
+        };
+
+        function getBadge(role) {
+            if(role === 'Owner') return 'bg-rose-500/20 text-rose-300 border border-rose-500/30';
+            if(role === 'Donatur') return 'bg-amber-500/20 text-amber-300 border border-amber-500/30';
+            return 'bg-zinc-800 text-zinc-400 border border-white/10';
+        }
+
+        // SNAPSHOT LISTENERS
+        onSnapshot(query(collection(db, "flm_projects"), orderBy("createdAt", "desc")), (snap) => {
+            allProjects = [];
+            const genres = new Set();
+            snap.forEach(d => {
+                const data = { id: d.id, ...d.data() };
+                allProjects.push(data);
+                if (data.style) genres.add(data.style.trim());
+            });
+
+            // Populate dynamic genre dropdown
+            const genreSelect = document.getElementById('filter-flm-genre');
+            const currentVal = genreSelect.value;
+            let optHtml = '<option value="ALL">Semua Genre</option>';
+            Array.from(genres).sort().forEach(g => {
+                optHtml += `<option value="${g}">${g}</option>`;
+            });
+            genreSelect.innerHTML = optHtml;
+            if (Array.from(genres).includes(currentVal)) genreSelect.value = currentVal;
+
+            renderProjectsDOM();
+            updateStatsAndLeaderboard();
+            updateProfileUploadCount();
+        });
+
+        onSnapshot(query(collection(db, "samples"), orderBy("createdAt", "desc")), (snap) => {
+            allSamples = [];
+            snap.forEach(d => allSamples.push({ id: d.id, ...d.data() }));
+            renderSamplesDOM();
+            updateStatsAndLeaderboard();
+            updateProfileUploadCount();
+        });
+        
+        onSnapshot(query(collection(db, "requests"), orderBy("createdAt", "desc")), (snap) => {
+            allRequests = [];
+            snap.forEach(d => allRequests.push({ id: d.id, ...d.data() }));
+            renderRequestsDOM();
+            updateStatsAndLeaderboard();
+        });
+
+        window.deleteDocData = async (col, id) => { if(confirm("Hapus item ini permanen?")) await deleteDoc(doc(db, col, id)); }
+        window.deleteReqData = async (id) => { if(confirm("Hapus request ini?")) await deleteDoc(doc(db, "requests", id)); }
+
+        // RENDER PROJECTS
+        window.renderProjectsDOM = () => {
+            const grid = document.getElementById('product-grid');
+            const kw = (document.getElementById('search-flm')?.value || '').toLowerCase();
+            const genre = document.getElementById('filter-flm-genre')?.value || 'ALL';
+            const sortBy = document.getElementById('sort-flm')?.value || 'newest';
+
+            let list = [...allProjects];
+            if (filterBookmarkFlm && userData) {
+                list = list.filter(p => (userData.bookmarks || []).includes(p.id));
+            }
+            if (genre !== 'ALL') {
+                list = list.filter(p => (p.style || '').trim() === genre);
+            }
+            if (kw) {
+                list = list.filter(p =>
+                    (p.title || '').toLowerCase().includes(kw) ||
+                    (p.uploaderName || '').toLowerCase().includes(kw) ||
+                    (p.style || '').toLowerCase().includes(kw)
+                );
+            }
+            if (sortBy === 'popular') {
+                list.sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0));
+            } else if (sortBy === 'downloads') {
+                list.sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
+            }
+
+            let html = '';
+            list.forEach(p => {
+                const del = (currentUser && (currentUser.uid === p.userId || userData?.role === 'Owner'))
+                    ? `<button onclick="deleteDocData('flm_projects','${p.id}')" class="absolute top-2 right-2 bg-rose-600/90 hover:bg-rose-500 text-white w-6 h-6 rounded-lg text-xs font-bold shadow z-10 flex items-center justify-center">✕</button>` : '';
+                const badge = getBadge(p.uploaderRole || 'Member');
+                const likesCount = p.likes?.length || 0;
+                const isLiked = currentUser && (p.likes || []).includes(currentUser.uid);
+                const isBookmarked = userData && (userData.bookmarks || []).includes(p.id);
+                const dlCount = p.downloads || 0;
+
+                const imgHtml = p.thumbnailUrl 
+                    ? `<img src="${p.thumbnailUrl}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">` 
+                    : `<div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-indigo-950 to-zinc-900 text-indigo-400/50 font-heading font-extrabold text-2xl">FLM</div>`;
+
+                html += `
+                    <div class="glass-card rounded-2xl overflow-hidden flex flex-col relative group">
+                        ${del}
+                        <button onclick="toggleBookmark('${p.id}')" title="Simpan" class="absolute top-2 left-2 w-7 h-7 rounded-lg bg-zinc-950/70 backdrop-blur-md border border-white/10 flex items-center justify-center text-xs z-10 hover:scale-110 transition">
+                            ${isBookmarked ? '🔖' : '📑'}
+                        </button>
+                        <div class="aspect-video bg-zinc-950 overflow-hidden relative">
+                            ${imgHtml}
+                            ${p.bpm ? `<span class="absolute bottom-2 left-2 bg-black/75 backdrop-blur-md text-[10px] font-bold text-zinc-200 px-2 py-0.5 rounded-md border border-white/10">${p.bpm}</span>` : ''}
+                            <span class="absolute bottom-2 right-2 bg-black/75 backdrop-blur-md text-[10px] font-bold text-zinc-300 px-2 py-0.5 rounded-md border border-white/10">⬇️ ${dlCount}</span>
+                        </div>
+                        <div class="p-3 sm:p-4 flex flex-col flex-1">
+                            <div class="flex items-center justify-between gap-1 mb-1">
+                                <span class="text-[10px] text-indigo-400 font-bold uppercase tracking-wider truncate">${p.style || 'UMUM'}</span>
+                                <button onclick="toggleLike('flm_projects','${p.id}')" class="text-[11px] font-bold ${isLiked ? 'text-rose-400' : 'text-zinc-400 hover:text-white'} flex items-center gap-1 transition">
+                                    ${isLiked ? '❤️' : '🤍'} ${likesCount}
+                                </button>
+                            </div>
+                            <h3 class="font-heading font-bold text-xs sm:text-sm text-white mb-2 truncate" title="${p.title}">${p.title}</h3>
+                            <div class="flex items-center gap-1.5 mb-3 flex-wrap">
+                                <span class="text-[11px] font-medium text-zinc-400 truncate max-w-[80px] sm:max-w-[110px]">${p.uploaderName||'Member'}</span>
+                                <span class="text-[8px] font-extrabold uppercase px-1.5 py-0.5 rounded-full ${badge}">${p.uploaderRole||'Member'}</span>
+                            </div>
+                            <div class="mt-auto flex gap-1.5">
+                                <button onclick="openComments('${p.id}', '${p.title.replace(/'/g,"\'")}')" class="bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 font-semibold py-2 px-2.5 rounded-xl text-[11px] transition">💬</button>
+                                <button onclick="handleDownload('flm_projects','${p.id}','${p.downloadUrl}')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-3 rounded-xl text-[11px] sm:text-xs flex-1 text-center transition">Download</button>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+            grid.innerHTML = html || '<div class="col-span-full text-center text-zinc-500 py-10 text-sm">Tidak ada project FLM yang cocok.</div>';
+        };
+
+        // RENDER SAMPLES
+        window.renderSamplesDOM = () => {
+            const grid = document.getElementById('sample-grid');
+            const kw = (document.getElementById('search-sample')?.value || '').toLowerCase();
+            const sortBy = document.getElementById('sort-sample')?.value || 'newest';
+
+            let list = [...allSamples];
+            if (filterBookmarkSample && userData) {
+                list = list.filter(p => (userData.bookmarks || []).includes(p.id));
+            }
+            if (kw) {
+                list = list.filter(p =>
+                    (p.title || '').toLowerCase().includes(kw) ||
+                    (p.uploaderName || '').toLowerCase().includes(kw)
+                );
+            }
+            if (sortBy === 'popular') {
+                list.sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0));
+            } else if (sortBy === 'downloads') {
+                list.sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
+            }
+
+            let html = '';
+            list.forEach(p => {
+                const del = (currentUser && (currentUser.uid === p.userId || userData?.role === 'Owner'))
+                    ? `<button onclick="deleteDocData('samples','${p.id}')" class="absolute top-2 right-2 bg-rose-600/90 hover:bg-rose-500 text-white w-6 h-6 rounded-lg text-xs font-bold shadow z-10 flex items-center justify-center">✕</button>` : '';
+                const badge = getBadge(p.uploaderRole || 'Member');
+                const likesCount = p.likes?.length || 0;
+                const isLiked = currentUser && (p.likes || []).includes(currentUser.uid);
+                const isBookmarked = userData && (userData.bookmarks || []).includes(p.id);
+                const dlCount = p.downloads || 0;
+
+                const imgHtml = p.thumbnailUrl 
+                    ? `<img src="${p.thumbnailUrl}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">` 
+                    : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-emerald-950 to-zinc-900 text-4xl">📦</div>`;
+
+                html += `
+                    <div class="glass-card rounded-2xl overflow-hidden flex flex-col relative group">
+                        ${del}
+                        <button onclick="toggleBookmark('${p.id}')" title="Simpan" class="absolute top-2 left-2 w-7 h-7 rounded-lg bg-zinc-950/70 backdrop-blur-md border border-white/10 flex items-center justify-center text-xs z-10 hover:scale-110 transition">
+                            ${isBookmarked ? '🔖' : '📑'}
+                        </button>
+                        <div class="aspect-square bg-zinc-950 overflow-hidden relative">
+                            ${imgHtml}
+                            <span class="absolute bottom-2 left-2 bg-black/75 backdrop-blur-md text-[10px] font-bold text-emerald-300 px-2 py-0.5 rounded-md border border-white/10">${p.size || '-'}</span>
+                            <span class="absolute bottom-2 right-2 bg-black/75 backdrop-blur-md text-[10px] font-bold text-zinc-300 px-2 py-0.5 rounded-md border border-white/10">⬇️ ${dlCount}</span>
+                        </div>
+                        <div class="p-3 sm:p-4 flex flex-col flex-1">
+                            <div class="flex items-center justify-between gap-1 mb-1">
+                                <span class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">SAMPLE PACK</span>
+                                <button onclick="toggleLike('samples','${p.id}')" class="text-[11px] font-bold ${isLiked ? 'text-rose-400' : 'text-zinc-400 hover:text-white'} flex items-center gap-1 transition">
+                                    ${isLiked ? '❤️' : '🤍'} ${likesCount}
+                                </button>
+                            </div>
+                            <h3 class="font-heading font-bold text-xs sm:text-sm text-white mb-2 truncate" title="${p.title}">${p.title}</h3>
+                            <div class="flex items-center gap-1.5 mb-3 flex-wrap">
+                                <span class="text-[11px] font-medium text-zinc-400 truncate max-w-[80px] sm:max-w-[110px]">${p.uploaderName||'Member'}</span>
+                                <span class="text-[8px] font-extrabold uppercase px-1.5 py-0.5 rounded-full ${badge}">${p.uploaderRole||'Member'}</span>
+                            </div>
+                            <div class="mt-auto flex gap-1.5">
+                                <button onclick="openComments('${p.id}', '${p.title.replace(/'/g,"\'")}')" class="bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 font-semibold py-2 px-2.5 rounded-xl text-[11px] transition">💬</button>
+                                <button onclick="handleDownload('samples','${p.id}','${p.downloadUrl}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-xl text-[11px] sm:text-xs flex-1 text-center transition">Download</button>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+            grid.innerHTML = html || '<div class="col-span-full text-center text-zinc-500 py-10 text-sm">Tidak ada sample pack yang cocok.</div>';
+        };
+        
+        // RENDER REQUESTS
+        function renderRequestsDOM() {
+            const grid = document.getElementById('request-grid');
+            let html = '';
+
+            // Urutkan berdasarkan jumlah upvote terbanyak, lalu terbaru
+            const sortedReqs = [...allRequests].sort((a, b) => (b.upvotes?.length || 0) - (a.upvotes?.length || 0));
+
+            sortedReqs.forEach(req => {
+                const isOwner = userData?.role === 'Owner';
+                const canDelete = currentUser && (currentUser.uid === req.userId || isOwner);
+                const del = canDelete ? `<button onclick="deleteReqData('${req.id}')" class="text-rose-400 hover:text-rose-300 text-xs font-semibold">Hapus</button>` : '';
+                const doneBtn = isOwner ? `<button onclick="toggleRequestStatus('${req.id}', '${req.status || 'pending'}')" class="text-emerald-400 hover:text-emerald-300 text-xs font-semibold mr-2">${req.status === 'done' ? 'Batal Selesai' : '✓ Tandai Selesai'}</button>` : '';
+                const badge = getBadge(req.requesterRole || 'Member');
+                const votes = req.upvotes || [];
+                const hasVoted = currentUser && votes.includes(currentUser.uid);
+                const isDone = req.status === 'done';
+
+                html += `
+                    <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between ${isDone ? 'border-emerald-500/30 bg-emerald-950/10' : ''}">
+                        <div>
+                            <div class="flex justify-between items-start gap-2 mb-2">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 class="font-heading font-bold text-sm sm:text-base text-white">${req.title}</h3>
+                                    ${isDone ? '<span class="text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full">✓ SELESAI</span>' : '<span class="text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/25 px-2 py-0.5 rounded-full">MENUNGGU</span>'}
+                                </div>
+                                <div class="shrink-0">${doneBtn}${del}</div>
+                            </div>
+                            <p class="text-xs sm:text-sm text-zinc-300 mb-4 bg-zinc-950/60 p-3.5 rounded-xl border border-white/5 leading-relaxed">${req.description}</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-white/5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-zinc-500">Oleh</span>
+                                <span class="text-xs font-bold text-zinc-200">${req.requesterName}</span>
+                                <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full ${badge}">${req.requesterRole}</span>
+                            </div>
+                            <button onclick="toggleUpvoteRequest('${req.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${hasVoted ? 'bg-indigo-600/25 border-indigo-500 text-indigo-300' : 'bg-white/5 border-white/10 text-zinc-400 hover:text-white'}">
+                                ▲ Vote (${votes.length})
+                            </button>
+                        </div>
+                    </div>`;
+            });
+            grid.innerHTML = html || '<div class="col-span-full text-center text-zinc-500 py-10 text-sm">Belum ada request masuk. Jadilah yang pertama!</div>';
+        }
+        
+        function updateStatsAndLeaderboard() {
+            document.getElementById('stat-files').innerText = allProjects.length + allSamples.length;
+            document.getElementById('stat-reqs').innerText = allRequests.length;
+
+            let totalDownloads = 0;
+            const uploaderCounts = {};
+            [...allProjects, ...allSamples].forEach(item => {
+                totalDownloads += (item.downloads || 0);
+                const name = item.uploaderName || 'Anonim';
+                if(!uploaderCounts[name]) uploaderCounts[name] = { name, count: 0, role: item.uploaderRole || 'Member' };
+                uploaderCounts[name].count++;
+            });
+            document.getElementById('stat-downloads').innerText = `${totalDownloads}x`;
+            
+            const sorted = Object.values(uploaderCounts).sort((a,b) => b.count - a.count).slice(0, 3);
+            let lbHtml = '';
+            const medals = ['🥇', '🥈', '🥉'];
+            
+            if(sorted.length === 0) {
+                lbHtml = '<div class="text-center text-zinc-500 py-6 text-sm">Belum ada data kontributor.</div>';
+            } else {
+                sorted.forEach((u, i) => {
+                    const b = getBadge(u.role);
+                    lbHtml += `
+                    <div class="flex items-center justify-between bg-zinc-950/60 hover:bg-zinc-950 p-3.5 rounded-xl border border-white/5 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">${medals[i] || '🏅'}</span>
+                            <div>
+                                <div class="font-bold text-sm text-white">${u.name}</div>
+                                <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full inline-block mt-0.5 ${b}">${u.role}</span>
+                            </div>
+                        </div>
+                        <div class="font-heading font-extrabold text-sm text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-3 py-1 rounded-lg">${u.count} File</div>
+                    </div>`;
+                });
+            }
+            document.getElementById('leaderboard-list').innerHTML = lbHtml;
+        }
+
+        // COMMENTS
+        window.openComments = (postId, postTitle) => {
+            document.getElementById('comment-post-id').value = postId;
+            document.getElementById('comments-title').innerText = "💬 " + postTitle;
+            document.getElementById('comments-list').innerHTML = '<div class="text-center text-zinc-500 mt-6 text-xs">Memuat komentar...</div>';
+            openModal('comments-modal');
+            
+            const q = query(collection(db, "comments"), where("postId", "==", postId));
+            activeCommentsUnsubscribe = onSnapshot(q, (snap) => {
+                let comments = [];
+                snap.forEach(doc => comments.push({ id: doc.id, ...doc.data() }));
+                
+                comments.sort((a, b) => {
+                    let timeA = a.createdAt ? a.createdAt.toMillis() : Date.now();
+                    let timeB = b.createdAt ? b.createdAt.toMillis() : Date.now();
+                    return timeA - timeB;
+                });
+
+                let cHtml = '';
+                comments.forEach(d => {
+                    const b = getBadge(d.userRole || 'Member');
+                    const del = (currentUser && (currentUser.uid === d.userId || userData?.role === 'Owner')) 
+                        ? `<button onclick="deleteDocData('comments','${d.id}')" class="text-rose-400 hover:text-rose-300 text-xs font-bold">✕</button>` : '';
+                    cHtml += `
+                        <div class="bg-zinc-900/90 p-3 rounded-xl border border-white/10 text-xs sm:text-sm">
+                            <div class="flex justify-between items-start mb-1">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-bold text-white">${d.userName}</span>
+                                    <span class="text-[8px] font-extrabold uppercase px-1.5 py-0.5 rounded-full ${b}">${d.userRole}</span>
+                                </div>
+                                ${del}
+                            </div>
+                            <p class="text-zinc-300 leading-relaxed">${d.text}</p>
+                        </div>`;
+                });
+                document.getElementById('comments-list').innerHTML = cHtml || '<div class="text-center text-zinc-500 mt-6 text-xs">Belum ada komentar. Mulai diskusi sekarang!</div>';
+                const list = document.getElementById('comments-list');
+                setTimeout(() => list.scrollTop = list.scrollHeight, 100);
+            });
+        };
+        
+        document.getElementById('add-comment-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if(!currentUser) return window.showToast("Login dulu bre buat komen!", true);
+            const text = document.getElementById('comment-text').value;
+            const postId = document.getElementById('comment-post-id').value;
+            document.getElementById('comment-text').value = ''; 
+            try {
+                await addDoc(collection(db, "comments"), {
+                    postId, text, userId: currentUser.uid, 
+                    userName: userData.username, userRole: userData.role, createdAt: serverTimestamp()
+                });
+            } catch(e) { window.showToast("Gagal komen: " + e.message, true); }
+        });
+
+        // UPLOAD HANDLERS
+        document.getElementById('upload-flm-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const b = document.getElementById('flm-submit-btn');
+            b.innerText = "Mengunggah..."; b.disabled = true;
+            try {
+                await addDoc(collection(db, "flm_projects"), {
+                    title: document.getElementById('flm-title').value, 
+                    style: document.getElementById('flm-style').value,
+                    bpm: document.getElementById('flm-bpm').value || "",
+                    downloadUrl: document.getElementById('flm-link').value,
+                    thumbnailUrl: document.getElementById('flm-thumbnail').value || "", 
+                    likes: [], downloads: 0,
+                    userId: currentUser.uid, uploaderName: userData.username, uploaderRole: userData.role, createdAt: serverTimestamp()
+                });
+                window.closeModal('upload-flm-modal'); e.target.reset(); window.showToast('Project FLM berhasil dibagikan!');
+            } catch(er) { window.showToast('Error: '+er.message, true); } finally { b.innerText = "Bagikan FLM"; b.disabled = false; }
+        });
+
+        document.getElementById('upload-sample-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const b = document.getElementById('sample-submit-btn');
+            b.innerText = "Mengunggah..."; b.disabled = true;
+            try {
+                await addDoc(collection(db, "samples"), {
+                    title: document.getElementById('sample-title').value, 
+                    size: document.getElementById('sample-size').value,
+                    downloadUrl: document.getElementById('sample-link').value,
+                    thumbnailUrl: document.getElementById('sample-thumbnail').value || "",
+                    likes: [], downloads: 0,
+                    userId: currentUser.uid, uploaderName: userData.username, uploaderRole: userData.role, createdAt: serverTimestamp()
+                });
+                window.closeModal('upload-sample-modal'); e.target.reset(); window.showToast('Sample Pack berhasil dibagikan!');
+            } catch(er) { window.showToast('Error: '+er.message, true); } finally { b.innerText = "Bagikan Sample"; b.disabled = false; }
+        });
+        
+        document.getElementById('add-request-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const b = document.getElementById('req-submit-btn');
+            b.innerText = "Mengirim..."; b.disabled = true;
+            try {
+                await addDoc(collection(db, "requests"), {
+                    title: document.getElementById('req-title').value,
+                    description: document.getElementById('req-desc').value,
+                    upvotes: [currentUser.uid],
+                    userId: currentUser.uid, requesterName: userData.username, requesterRole: userData.role, status: 'pending', createdAt: serverTimestamp()
+                });
+                window.closeModal('add-request-modal'); e.target.reset(); window.showToast('Request berhasil dikirim!');
+            } catch(er) { window.showToast('Error: '+er.message, true); } finally { b.innerText = "Kirim Request"; b.disabled = false; }
+        });
+    </script>
+</body>
+</html>
